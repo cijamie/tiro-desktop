@@ -6,7 +6,7 @@
       "items": [
         { "kind": "new", "title": "A new look", "text": "Black and white with big numbers, the same as Tiro on your phone and the web." },
         { "kind": "improved", "title": "One menu along the top", "text": "Today, Chat, Files, Tools, This PC and Settings. Every page is inside one of them." },
-        { "kind": "new", "title": "All your tools on one page", "text": "Photo Cull, Streak Lab, Darkroom, Forge, InstaTool and the rest, under Tools." },
+        { "kind": "new", "title": "All your tools on one page", "text": "Photo Cull, Streak Lab, Forge, InstaTool and the rest, under Tools." },
         { "kind": "improved", "title": "Red pen", "text": "The pen on your screen is red now, so it shows on any page." }
       ]
     },

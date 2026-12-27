@@ -60,7 +60,7 @@
   // Every tool: [name, two letters, what it does, page here or address on Tiro]. The same names as Tiro on the web.
   const TOOLS = [
     ['Photos and video', [['Photo Cull', 'PC', 'Go through a shoot fast', 'photocull'], ['Streak Lab', 'SL', 'Light streaks, portals, motion', '/streaklab/'],
-      ['Darkroom', 'Da', 'Makes reels from your photos', '/darkroom/', true], ['InstaTool', 'It', 'Runs on this PC', 'instatool'],
+      ['InstaTool', 'It', 'Runs on this PC', 'instatool'],
       ['Forge', 'Fo', 'Convert files, save videos', 'forge']]],
     ['Everyday', [['Daily', 'Dy', 'Habits, spending, bills, news', '/?v=daily'], ['Lists', 'Li', 'Groceries, packing, shared lists', '/?v=lists'],
       ['Mail', 'Ma', 'Important email', '/?v=mail'], ['People', 'Pe', 'Plans and shared schedules', '/?v=people']]],
@@ -73,7 +73,7 @@
     const key = String(notOwner()); if (key === S.toolKey) return; S.toolKey = key;
     const mine = TOOLS.map(([g, l]) => [g, l.filter((t) => !(t[4] && notOwner()))]);
     fill($('toolBox'), mine.flatMap(([g, l]) => [el('h2', { class: 'sect', text: g }), el('div', { class: 'tiles' }, l.map(tile))]));
-    const all = mine.flatMap(([, l]) => l), pick = ['Photo Cull', 'Streak Lab', 'Darkroom', 'Forge', 'InstaTool', 'Daily'];
+    const all = mine.flatMap(([, l]) => l), pick = ['Photo Cull', 'Streak Lab', 'Forge', 'InstaTool', 'Lists', 'Daily'];
     fill($('quick'), pick.map((n) => all.find((t) => t[0] === n)).filter(Boolean).map(tile));
   }
   function tick() {
