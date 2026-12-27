@@ -21,39 +21,70 @@
   };
   // replaceChildren with the empty parts (null, false) left out.
   const fill = (node, ...kids) => node.replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
-  const hhmm = (t) => { const d = new Date(t); return Number.isNaN(+d) ? '' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+  const hhmm = (t) => { const d = new Date(t); return Number.isNaN(+d) ? '' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
   const money = (v) => `$${(Number(v) || 0).toFixed(2)}`;
 
   const S = { account: null, skipped: false, kpi: null, deck: [], deckErr: '', lines: [], notes: { items: [], unread: 0 }, live: null, page: 'overview', filter: 'all', armed: null, busy: false, chat: [], asks: [], admin: null, jobs: [], uploads: [], apps: {}, cullWant: null, files: null, downloads: [], fArmed: null, fBusy: false };
 
-  // ---------------------------------------------------------------- rail
-  // [id, name, group]. 'pc' pages are the panel's, shown in the frame.
+  // ---------------------------------------------------------------- the places and their pages
+  // [id, name, place]. A place with more than one page shows them in a row under the masthead. 'pc' pages are the
+  // panel's, shown in the frame.
   const PAGES = [
-    ['overview', 'Overview', 'TiroCloud'], ['chat', 'Chat', 'TiroCloud'], ['approvals', 'Approvals', 'TiroCloud'], ['files', 'Files', 'TiroCloud'],
-    ['server', 'Server', 'TiroCloud'], ['hermes', 'Hermes', 'TiroCloud'], ['forge', 'Forge', 'TiroCloud'], ['logs', 'Logs', 'TiroCloud'],
-    ['photocull', 'Photo Cull', 'Tools'], ['instatool', 'InstaTool', 'Tools'],
+    ['overview', 'Today', 'Today'], ['chat', 'Chat', 'Chat'], ['files', 'Files', 'Files'],
+    ['tools', 'All tools', 'Tools'], ['photocull', 'Photo Cull', 'Tools'], ['instatool', 'InstaTool', 'Tools'], ['forge', 'Forge', 'Tools'],
+    ['server', 'Home server', 'Tools'], ['hermes', 'Hermes', 'Tools'], ['logs', 'Activity', 'Tools'],
     ['today', 'Today', 'This PC'], ['home', 'Home', 'This PC'], ['memory', 'Memory', 'This PC'],
     ['account', 'Account', 'Settings'], ['model', 'Model', 'Settings'], ['appearance', 'Appearance', 'Settings'],
     ['speaking', 'Speaking', 'Settings'], ['listening', 'Listening', 'Settings'], ['shortcuts', 'Shortcuts', 'Settings'],
     ['routines', 'Routines', 'Settings'], ['general', 'General', 'Settings'], ['about', 'About', 'Settings'], ['whatsnew', "What's new", 'Settings'],
+    ['approvals', 'Approvals', 'Today'], ['notes', 'Notifications', 'Today'],
   ];
+  const PLACES = ['Today', 'Chat', 'Files', 'Tools', 'This PC', 'Settings'];
+  const placeOf = (id) => PAGES.find(([p]) => p === id)?.[2] ?? 'Today';
   const PC = new Set(['today', 'home', 'memory', 'model', 'appearance', 'speaking', 'listening', 'shortcuts', 'routines', 'general', 'about', 'whatsnew']);
   const SOON = {};
   // The server's own pages: only the owner's account sees them (the server refuses them for anyone else anyway).
   const OWNER_ONLY = new Set(['server', 'hermes']);
   const notOwner = () => !!S.account?.signedIn && S.account.user?.owner === false;
+  const count = (n) => (n ? el('span', { class: 'n num', text: String(n) }) : null);
   function rail() {
-    const kids = [];
-    let grp = '';
-    for (const [id, name, g] of PAGES) {
-      if (OWNER_ONLY.has(id) && notOwner()) continue;
-      if (g !== grp) { grp = g; kids.push(el('p', { class: 'grp', text: g, 'aria-hidden': 'true' })); }
-      kids.push(el('button', {
-        type: 'button', role: 'tab', 'aria-selected': String(S.page === id), id: `tab-${id}`, onclick: () => go(id),
-      }, name, id === 'approvals' && S.deck.length ? el('span', { class: 'n num', text: String(S.deck.length) }) : null));
-    }
-    $('rail').replaceChildren(...kids);
+    const here = placeOf(S.page), key = JSON.stringify([S.page, S.deck.length, notOwner()]);
+    if (key === S.railKey) return; // unchanged: leave the buttons (and the focus) alone
+    S.railKey = key;
+    fill($('places'), PLACES.map((p) => el('button', { type: 'button', 'aria-current': p === here ? 'page' : null, onclick: () => go(PAGES.find(([, , g]) => g === p)[0]) },
+      p, p === 'Today' ? count(S.deck.length) : null)));
+    const own = PAGES.filter(([id, , g]) => g === here && !(OWNER_ONLY.has(id) && notOwner()));
+    fill($('subnav'), own.length < 2 || S.page === 'overview' ? [] : own.map(([id, name]) => el('button', { type: 'button', 'aria-current': S.page === id ? 'page' : null, onclick: () => go(id) },
+      name, id === 'approvals' && S.page !== id ? count(S.deck.length) : null)));
   }
+  // Every tool: [name, two letters, what it does, page here or address on Tiro]. The same names as Tiro on the web.
+  const TOOLS = [
+    ['Photos and video', [['Photo Cull', 'PC', 'Go through a shoot fast', 'photocull'], ['Streak Lab', 'SL', 'Light streaks, portals, motion', '/streaklab/'],
+      ['Darkroom', 'Da', 'Makes reels from your photos', '/darkroom/', true], ['InstaTool', 'It', 'Runs on this PC', 'instatool'],
+      ['Forge', 'Fo', 'Convert files, save videos', 'forge']]],
+    ['Everyday', [['Daily', 'Dy', 'Habits, spending, bills, news', '/?v=daily'], ['Lists', 'Li', 'Groceries, packing, shared lists', '/?v=lists'],
+      ['Mail', 'Ma', 'Important email', '/?v=mail'], ['People', 'Pe', 'Plans and shared schedules', '/?v=people']]],
+    ['Server', [['Home server', 'HS', 'Health, restarts, updates', 'server', true], ['Hermes', 'He', 'The agent and its daily cap', 'hermes', true],
+      ['Activity', 'Ac', 'What Tiro and this PC did', 'logs'], ['Tiro on the web', 'Ti', 'Immich, Jellyfin and the rest', '/?v=more']]],
+  ];
+  const tile = ([name, two, what, to]) => el('button', { class: 'tile', type: 'button', title: to[0] === '/' ? 'Opens in your browser' : null, onclick: () => (to[0] === '/' ? send({ type: 'dash_link', url: to }) : go(to)) },
+    el('i', { 'aria-hidden': 'true', text: two }), el('span', {}, el('b', { text: name }), el('small', { text: what })));
+  function tools() {
+    const key = String(notOwner()); if (key === S.toolKey) return; S.toolKey = key;
+    const mine = TOOLS.map(([g, l]) => [g, l.filter((t) => !(t[4] && notOwner()))]);
+    fill($('toolBox'), mine.flatMap(([g, l]) => [el('h2', { class: 'sect', text: g }), el('div', { class: 'tiles' }, l.map(tile))]));
+    const all = mine.flatMap(([, l]) => l), pick = ['Photo Cull', 'Streak Lab', 'Darkroom', 'Forge', 'InstaTool', 'Daily'];
+    fill($('quick'), pick.map((n) => all.find((t) => t[0] === n)).filter(Boolean).map(tile));
+  }
+  function tick() {
+    const d = new Date(), h = d.getHours();
+    $('bigClock').textContent = `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const name = (S.account?.user?.name || '').split(' ')[0];
+    $('greet').textContent = `Good ${h < 5 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'}${name ? `, ${name}` : ''}`;
+    const n = S.deck.length, u = S.notes.unread, day = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    $('dayLine').textContent = `${day}. ${n ? `${n} ${n > 1 ? 'things need' : 'thing needs'} your OK.` : u ? `${u} new ${u > 1 ? 'notifications' : 'notification'}.` : 'Nothing is waiting for you.'}`;
+  }
+  setInterval(tick, 10_000);
   // The frame with the panel's pages: what it should show, handed over once it has loaded.
   const pcWin = () => { try { return $('pc').contentWindow; } catch { return null; } };
   function pcShow(id) { const w = pcWin(); if (w?.__embedShow) w.__embedShow(id); else S.pcWant = id; }
@@ -131,20 +162,16 @@
     const chip = (label, value, { cls = '', title = '', dot = '' } = {}) => el('span', { class: `chip ${cls}`, title }, dot ? el('span', { class: `sdot ${dot}` }) : null, el('span', { class: 'tlbl', text: label }), value != null ? el('b', { class: 'num', text: value }) : null);
     if (!k) c.push(chip('TiroCloud', '…'));
     else {
-      c.push(chip('TiroCloud', k.cloud.ok ? (k.cloud.ms != null ? `${k.cloud.ms} ms` : 'up') : 'offline', { dot: k.cloud.ok ? 'ok' : 'bad', cls: k.cloud.ok ? '' : 'bad', title: k.cloud.error || 'TiroCloud health and how long it took to answer' }));
-      if (k.cpu != null) c.push(chip('CPU', `${k.cpu}%${k.temp != null ? ` · ${k.temp}°` : ''}`, { cls: k.temp >= 85 ? 'bad' : k.temp >= 75 ? 'warn' : '' }));
-      if (k.ram) c.push(chip('RAM', `${k.ram.used}/${k.ram.total} G`, { cls: k.ram.pct >= 90 ? 'warn' : '' }));
-      if (k.model) c.push(chip('Model', k.model.mode, { title: k.model.name }));
-      if (k.spend) c.push(chip('AI', `${money(k.spend.month)} / $${Math.round(k.spend.limit)}`, { title: 'Claude spend this month', cls: k.spend.limit && k.spend.month >= k.spend.limit ? 'bad' : '' }));
-      if (k.hermes) c.push(chip('Hermes', `${k.hermes.state} · ${money(k.hermes.today)}`, { dot: k.hermes.state === 'running' ? 'ok' : k.hermes.state === 'paused' ? 'warn' : '', title: `Today ${money(k.hermes.today)} of ${money(k.hermes.cap)} · month ${money(k.hermes.month)}` }));
-      if (k.stale) c.push(chip('Stats', 'stale', { cls: 'warn', title: 'The server stats are over a minute old' }));
+      c.push(chip(k.cloud.ok ? 'Server online' : 'Server', k.cloud.ok ? null : 'offline', { dot: k.cloud.ok ? 'ok' : 'bad', cls: k.cloud.ok ? '' : 'bad', title: k.cloud.error || 'TiroCloud health and how long it took to answer' }));
+      if (k.temp >= 75) c.push(chip('Temperature', `${k.temp}°`, { cls: k.temp >= 85 ? 'bad' : 'warn' }));
+      if (k.stale) c.push(chip('Stats', 'old', { cls: 'warn', title: 'The server stats are over a minute old' }));
     }
     $('strip').replaceChildren(...c);
     const n = S.notes.unread;
     $('bellN').textContent = String(n);
     $('bell').classList.toggle('hot', n > 0);
     const w = k?.weather;
-    $('wx').textContent = w ? `${w.place || 'Weather'} ${w.temp ?? '?'}° ${w.sky || ''}${w.low != null ? ` · ${w.low}–${w.high}°` : ''}` : '';
+fill($('wx'), w ? [el('b', { text: `${w.temp ?? '?'}°` }), w.sky || ''] : []);
   }
 
   // ---------------------------------------------------------------- activity log
@@ -162,7 +189,7 @@
   function deck(box) {
     const n = S.deck.length;
     if (!n) {
-      fill(box, el('div', { class: 'lbl' }, '[ ', el('b', { text: 'Waiting for you' }), ' ]'), el('p', { class: 'note', text: S.deckNote || 'All clear. New cards show up here and on your phone.' }),
+      fill(box, el('div', { class: 'lbl' }, el('b', { text: 'Waiting for you' })), el('p', { class: 'note', text: S.deckNote || 'All clear. New cards show up here and on your phone.' }),
         S.deckErr ? el('p', { class: 'err', text: S.deckErr }) : null);
       return;
     }
@@ -182,7 +209,7 @@
     armed ? el('div', { class: 'dconfirm' }, el('button', { class: 'btn', type: 'button', onclick: () => act(true, true) }, `Tap to ${p.ok.toLowerCase()}`),
       el('button', { class: 'link', type: 'button', onclick: () => { S.armed = null; render(); } }, 'Not yet')) : null);
     fill(box, 
-      el('div', { class: 'lbl' }, '[ ', el('b', { text: 'Waiting for you' }), ' ]', el('span', { class: 'r num', text: `${n} left` })),
+      el('div', { class: 'lbl' }, el('b', { text: 'Waiting for you' }), el('span', { class: 'r num', text: `${n} left` })),
       el('div', { class: 'stackd' }, n > 2 ? el('div', { class: 'dshadow two' }) : null, n > 1 ? el('div', { class: 'dshadow' }) : null, card),
       el('div', { class: 'dbtns' }, el('button', { class: 'btn ghost', type: 'button', disabled: S.busy, onclick: () => act(false) }, 'Dismiss'),
         el('button', { class: 'btn', type: 'button', disabled: S.busy || armed, onclick: () => act(true) }, p.ok)),
@@ -209,10 +236,11 @@
     if (!k) return;
     kv('sys', [
       ['Health', k.cloud.ok ? `up · ${k.cloud.ms ?? '?'} ms` : `offline${k.cloud.error ? ` · ${k.cloud.error}` : ''}`, k.cloud.ok ? 'ok' : 'bad'],
-      ['CPU', k.cpu != null ? `${k.cpu}%` : null], ['Temp', k.temp != null ? `${k.temp}°C` : null, k.temp >= 85 ? 'bad' : k.temp >= 75 ? 'warn' : ''],
-      ['RAM', k.ram ? `${k.ram.used} of ${k.ram.total} GiB (${k.ram.pct}%)` : null],
+      ['Processor', k.cpu != null ? `${k.cpu}%` : null], ['Temperature', k.temp != null ? `${k.temp}°C` : null, k.temp >= 85 ? 'bad' : k.temp >= 75 ? 'warn' : ''],
+      ['Memory', k.ram ? `${k.ram.used} of ${k.ram.total} GiB (${k.ram.pct}%)` : null],
       ['Model', k.model ? `${k.model.mode} · ${k.model.name}${k.model.local ? '' : ' · local model down'}` : null],
-      ['Deploy', k.deploy ? `${k.deploy.result} · ${k.deploy.commit} · ${k.deploy.at}` : null, k.deploy && k.deploy.result !== 'ok' ? 'bad' : ''],
+      ['Claude this month', k.spend ? `${money(k.spend.month)} of $${Math.round(k.spend.limit)}` : null],
+      ['Last update', k.deploy ? `${k.deploy.result} · ${k.deploy.commit} · ${k.deploy.at}` : null, k.deploy && k.deploy.result !== 'ok' ? 'bad' : ''],
     ]);
     $('sysAge').textContent = k.stale ? 'stale' : '';
     const rows = k.containers.map((c) => el('tr', {}, el('td', { text: c.name }), el('td', { class: c.state === 'running' ? 'ok' : 'bad', text: c.state }), el('td', { text: c.cpu }), el('td', { text: c.mem })));
@@ -391,12 +419,12 @@
   // ---------------------------------------------------------------- render
   function render() {
     account();
-    strip(); rail();
+    strip(); rail(); tools(); tick();
     if (S.page === 'overview') { filters('filters-o'); log('log-o', 80); deck($('deck-o')); notes('notes-o', 6); lastExchange(); }
     else if (S.page === 'chat') chatPage();
     else if (S.page === 'approvals') deck($('deck-a'));
-    else if (S.page === 'logs') { filters('filters-l'); log('log-l', 300); $('logCount').textContent = `${S.lines.length} lines`; }
-    else if (S.page === 'notes') { notes('notes-n', 100); $('noteCount').textContent = `${S.notes.items.length}`; }
+    else if (S.page === 'logs') { filters('filters-l'); log('log-l', 300); $('logCount').textContent = ''; }
+    else if (S.page === 'notes') { notes('notes-n', 100); $('noteCount').textContent = ''; }
     else if (S.page === 'server') { server(); admin(); }
     else if (S.page === 'hermes') { hermes(); const c = S.kpi?.hermes?.cap; if (c != null && document.activeElement !== $('capIn')) $('capIn').value = String(c); }
     else if (S.page === 'forge') forge();

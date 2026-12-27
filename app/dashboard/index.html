@@ -9,58 +9,66 @@
 </head>
 <body>
 <header class="top">
-  <span class="brand">TIRO<b>DASH</b></span>
+  <span class="brand">TIRO</span>
+  <nav class="places" id="places" aria-label="Places"></nav>
   <div class="strip" id="strip" aria-label="TiroCloud at a glance"></div>
-  <button class="chip who" type="button" id="who" aria-label="Account" hidden><span class="tlbl">Signed in</span> <b id="whoName"></b></button>
-  <button class="chip bell" type="button" id="bell" aria-label="Notifications"><span class="tlbl">Notifs</span> <b id="bellN" class="num">0</b></button>
+  <button class="chip who" type="button" id="who" aria-label="Account" hidden><b id="whoName"></b></button>
+  <button class="chip bell" type="button" id="bell" aria-label="Notifications">Notifications <b id="bellN" class="n num">0</b></button>
 </header>
-<nav class="rail" aria-label="Pages">
-  <div class="rail-pages" id="rail" role="tablist" aria-orientation="vertical"></div>
-  <p class="wx" id="wx"></p>
-</nav>
+<nav class="subnav" id="subnav" aria-label="Pages"></nav>
 <main id="main">
   <section class="page" id="page-overview" aria-labelledby="h-overview">
-    <h1 class="vh" id="h-overview">Overview</h1>
+    <h1 class="vh" id="h-overview">Today</h1>
+    <div class="hero">
+      <div class="bigclock" id="bigClock" aria-hidden="true"></div>
+      <div class="greet"><b id="greet"></b><p id="dayLine"></p></div>
+      <div class="herowx" id="wx"></div>
+    </div>
     <form class="cmd" id="cmd-o" autocomplete="off">
       <span class="pr" aria-hidden="true">›</span>
-      <input id="cmdIn-o" type="text" spellcheck="false" aria-label="Tiro Command" placeholder="Ask Tiro · /hermes … · Tiro, I'm heading out …">
+      <input id="cmdIn-o" type="text" spellcheck="false" aria-label="Tiro Command" placeholder="Ask Tiro anything">
       <button class="btn" type="submit">Send</button>
     </form>
+    <nav class="tiles" id="quick" aria-label="Your tools"></nav>
     <div class="cmd-last" id="last-o" hidden></div>
     <div class="grid2">
-      <div class="panel log-panel">
-        <div class="lbl">[ <b>Activity</b> ]<span class="r" id="live">…</span></div>
-        <div class="filters" id="filters-o" role="group" aria-label="Show"></div>
-        <ul class="log" id="log-o" aria-live="polite"></ul>
-      </div>
       <div class="stack">
         <div class="panel deck" id="deck-o"></div>
         <div class="panel">
-          <div class="lbl">[ <b>Notifications</b> ]<button class="r link" type="button" id="seeAll">all</button></div>
+          <div class="lbl"><b>Notifications</b><button class="r link" type="button" id="seeAll">all</button></div>
           <ul class="rows" id="notes-o"></ul>
         </div>
+      </div>
+      <div class="panel log-panel">
+        <div class="lbl"><b>Activity</b><span class="r" id="live">…</span></div>
+        <div class="filters" id="filters-o" role="group" aria-label="Show"></div>
+        <ul class="log" id="log-o" aria-live="polite"></ul>
       </div>
     </div>
   </section>
   <section class="page" id="page-chat" hidden>
     <div class="panel chat-panel">
-      <div class="lbl">[ <b>Tiro Command</b> ]<button class="r link" type="button" id="newChat">+ new</button></div>
+      <div class="lbl"><b>Chat</b><button class="r link" type="button" id="newChat">+ new</button></div>
       <ol class="chat" id="chat" aria-live="polite"></ol>
       <div class="asks" id="asks-c"></div>
       <form class="cmd" id="cmd-c" autocomplete="off">
         <span class="pr" aria-hidden="true">›</span>
-        <textarea id="cmdIn-c" rows="1" spellcheck="false" aria-label="Tiro Command" placeholder="Ask Tiro · /hermes … · Tiro, I'm heading out …"></textarea>
+        <textarea id="cmdIn-c" rows="1" spellcheck="false" aria-label="Tiro Command" placeholder="Ask Tiro anything"></textarea>
         <button class="btn" type="submit">Send</button>
       </form>
       <p class="hint">Enter sends · Shift+Enter for a new line · this chat is shared with your phone</p>
     </div>
+  </section>
+  <section class="page" id="page-tools" hidden>
+    <h1 class="title">Tools</h1>
+    <div id="toolBox"></div>
   </section>
   <section class="page" id="page-approvals" hidden>
     <div class="panel deck big" id="deck-a"></div>
   </section>
   <section class="page" id="page-files" hidden>
     <div class="panel files-panel">
-      <div class="lbl">[ <b>Files</b> ]<span class="r num" id="fUsage"></span></div>
+      <div class="lbl"><b>Files</b><span class="r num" id="fUsage"></span></div>
       <div class="ftools">
         <nav class="crumbs" id="crumbs" aria-label="Folder"></nav>
         <form class="fsearch" id="fSearch" role="search"><input id="fQ" type="search" placeholder="Search Files" aria-label="Search Files" spellcheck="false"></form>
@@ -71,13 +79,13 @@
       <ul class="rows files" id="fList"></ul>
       <p class="hint" id="fHint">Drop files on this window to upload them here · downloads go to your Downloads folder</p>
     </div>
-    <div class="panel" id="fXfer" hidden><div class="lbl">[ <b>Transfers</b> ]</div><ul class="rows" id="fXferList"></ul></div>
+    <div class="panel" id="fXfer" hidden><div class="lbl"><b>Transfers</b></div><ul class="rows" id="fXferList"></ul></div>
   </section>
   <section class="page" id="page-server" hidden>
     <div class="grid2">
       <div class="stack">
-        <div class="panel"><div class="lbl">[ <b>TiroCloud</b> ]<span class="r" id="sysAge"></span></div><dl class="kv" id="sys"></dl></div>
-        <div class="panel"><div class="lbl">[ <b>Admin</b> ]<span class="r">each button makes a card</span></div>
+        <div class="panel"><div class="lbl"><b>TiroCloud</b><span class="r" id="sysAge"></span></div><dl class="kv" id="sys"></dl></div>
+        <div class="panel"><div class="lbl"><b>Admin</b><span class="r">each button makes a card</span></div>
           <p class="note">Nothing runs until you approve its card under Approvals (here or on your phone). A reboot needs a second tap.</p>
           <div class="btnrow" id="adminBtns"></div>
           <div class="svc" id="svc"></div>
@@ -85,15 +93,15 @@
         </div>
       </div>
       <div class="stack">
-        <div class="panel"><div class="lbl">[ <b>Containers</b> ]</div><table class="tbl" id="ctr"></table></div>
-        <div class="panel"><div class="lbl">[ <b>Deploy log</b> ]<button class="r link" type="button" id="adminRefresh">refresh</button></div><pre class="tail" id="tail"></pre></div>
+        <div class="panel"><div class="lbl"><b>Containers</b></div><table class="tbl" id="ctr"></table></div>
+        <div class="panel"><div class="lbl"><b>Deploy log</b><button class="r link" type="button" id="adminRefresh">refresh</button></div><pre class="tail" id="tail"></pre></div>
       </div>
     </div>
   </section>
   <section class="page" id="page-hermes" hidden>
     <div class="grid2">
-      <div class="panel"><div class="lbl">[ <b>Hermes</b> ]</div><dl class="kv" id="herm"></dl></div>
-      <div class="panel"><div class="lbl">[ <b>Daily cap</b> ]</div>
+      <div class="panel"><div class="lbl"><b>Hermes</b></div><dl class="kv" id="herm"></dl></div>
+      <div class="panel"><div class="lbl"><b>Daily cap</b></div>
         <p class="note">At the cap, the server stops Hermes (Discord, cron and handoffs) until tomorrow or a higher cap. $0 to $5.</p>
         <form class="addrow" id="capForm"><span class="pre num">$</span><input id="capIn" type="number" min="0" max="5" step="0.05" inputmode="decimal" aria-label="Daily cap in dollars"><button class="btn" type="submit">Save</button></form>
       </div>
@@ -103,45 +111,45 @@
     <div class="grid2">
       <div class="stack">
         <div class="drop" id="drop"><span class="tlbl lbl">Drop files here</span><p>They upload to your Tiro Files, then pick what each becomes (MP3, JPG, text…).</p></div>
-        <div class="panel"><div class="lbl">[ <b>Download from a link</b> ]</div>
+        <div class="panel"><div class="lbl"><b>Download from a link</b></div>
           <form class="addrow" id="dlForm"><input id="dlIn" type="url" placeholder="https://youtube.com/…" aria-label="Link to download" spellcheck="false"><label class="chk"><input type="checkbox" id="dlAudio"> audio only</label><button class="btn" type="submit">Download</button></form>
           <p class="note">YouTube, Instagram, TikTok and other public pages. Results land in Files → Tiro Forge.</p>
         </div>
-        <div class="panel" id="upPanel" hidden><div class="lbl">[ <b>Uploads</b> ]</div><ul class="rows" id="ups"></ul></div>
+        <div class="panel" id="upPanel" hidden><div class="lbl"><b>Uploads</b></div><ul class="rows" id="ups"></ul></div>
       </div>
-      <div class="panel"><div class="lbl">[ <b>Jobs</b> ]<button class="r link" type="button" id="forgeRefresh">refresh</button></div><ul class="rows" id="jobs"></ul></div>
+      <div class="panel"><div class="lbl"><b>Jobs</b><button class="r link" type="button" id="forgeRefresh">refresh</button></div><ul class="rows" id="jobs"></ul></div>
     </div>
   </section>
   <section class="page app-page" id="page-photocull" hidden>
-    <div class="appbar"><span class="lbl">[ <b>Photo Cull</b> ]</span><span class="st" id="st-photocull"></span><span class="r"><button class="link" type="button" data-restart="photocull">restart</button></span></div>
+    <div class="appbar"><span class="lbl"><b>Photo Cull</b></span><span class="st" id="st-photocull"></span><span class="r"><button class="link" type="button" data-restart="photocull">restart</button></span></div>
     <div class="appmsg" id="msg-photocull" hidden></div>
     <iframe id="fr-photocull" title="Photo Cull" hidden></iframe>
   </section>
   <section class="page app-page" id="page-instatool" hidden>
-    <div class="appbar"><span class="lbl">[ <b>InstaTool</b> ]</span><span class="st" id="st-instatool"></span><span class="r"><button class="link" type="button" data-restart="instatool">restart</button></span></div>
+    <div class="appbar"><span class="lbl"><b>InstaTool</b></span><span class="st" id="st-instatool"></span><span class="r"><button class="link" type="button" data-restart="instatool">restart</button></span></div>
     <div class="appmsg" id="msg-instatool" hidden></div>
     <form class="addrow appdir" id="dirForm" hidden><input id="dirIn" type="text" spellcheck="false" aria-label="InstaTool folder" placeholder="C:\Users\you\source\repos\instatool"><button class="btn" type="submit">Use this folder</button></form>
     <iframe id="fr-instatool" title="InstaTool" hidden></iframe>
   </section>
   <section class="page" id="page-logs" hidden>
     <div class="panel log-panel tall">
-      <div class="lbl">[ <b>Activity</b> ]<span class="r" id="logCount"></span></div>
+      <div class="lbl"><b>Activity</b><span class="r" id="logCount"></span></div>
       <div class="filters" id="filters-l" role="group" aria-label="Show"></div>
       <ul class="log" id="log-l"></ul>
     </div>
   </section>
   <section class="page" id="page-notes" hidden>
-    <div class="panel"><div class="lbl">[ <b>Notifications</b> ]<span class="r" id="noteCount"></span></div><ul class="rows" id="notes-n"></ul></div>
+    <div class="panel"><div class="lbl"><b>Notifications</b><span class="r" id="noteCount"></span></div><ul class="rows" id="notes-n"></ul></div>
   </section>
   <section class="page" id="page-soon" hidden>
-    <div class="panel"><div class="lbl">[ <b id="soonName">Soon</b> ]</div><p class="note" id="soonText"></p></div>
+    <div class="panel"><div class="lbl"><b id="soonName">Soon</b></div><p class="note" id="soonText"></p></div>
   </section>
   <section class="page" id="page-account" hidden>
     <div class="grid2">
-      <div class="panel"><div class="lbl">[ <b>Tiro account</b> ]<span class="r" id="acctDev"></span></div>
+      <div class="panel"><div class="lbl"><b>Tiro account</b><span class="r" id="acctDev"></span></div>
         <div id="acctBox"></div>
       </div>
-      <div class="panel"><div class="lbl">[ <b>One Tiro, every app</b> ]</div>
+      <div class="panel"><div class="lbl"><b>One Tiro, every app</b></div>
         <p class="note">TiroDash, TiroWeb, the glasses and Hermes all answer as the account signed in here: the same chats, cards, files and memory. Signing in makes a key for this PC only; it shows in TiroWeb under Settings → Apps &amp; tokens, where it can be revoked.</p>
         <div class="btnrow"><button class="btn ghost" type="button" id="openWeb">Open TiroWeb</button></div>
       </div>
@@ -155,7 +163,7 @@
 <!-- Sign in: until this PC is linked to a Tiro account (or the person picks Not now for this time). -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateH" hidden>
   <div class="gate-box">
-    <span class="brand">TIRO<b>DASH</b></span>
+    <span class="brand">TIRO</span>
     <h1 id="gateH">Sign in to Tiro</h1>
     <p class="note">One account for TiroDash, TiroWeb and your glasses. Your browser opens TiroWeb; approve the code there.</p>
     <div id="gateBody"></div>

@@ -35,8 +35,7 @@
 .ah.gone { display: none; }
 .ah-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px 8px 14px; border-bottom: 1px solid var(--line); }
 .ah-dot { width: 6px; height: 6px; flex: none; background: var(--accent); border-radius: 50%; }
-.ah-count { flex: 1; min-height: 1.3em; font: 600 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
-.ah-count:not(:empty)::before { content: "[ "; } .ah-count:not(:empty)::after { content: " ]"; }
+.ah-count { flex: 1; min-height: 1.3em; font: 600 12px/1.3 var(--sans); color: var(--ink-3); white-space: nowrap; }
 .ah-rows { list-style: none; margin: 0; padding: 0; }
 /* Rows open from nothing (180 ms). Leaving, a row dissolves first (.fade, 260 ms), then the gap closes. */
 .ah-row { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .18s var(--ease), opacity .18s var(--ease); }

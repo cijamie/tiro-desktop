@@ -143,9 +143,9 @@ pub fn draw_strokes(rgba: &mut [u8], w: usize, h: usize, strokes: &[Vec<Pt>], r:
             }
         }
     };
-    // The overlay's pen (pen.js, theme/tokens.js): TiroDash's cyan #22d3ee on a dark edge (--bg at 60%).
-    pass(r + 1.25 * r / PEN, [0x0b as f64, 0x0f as f64, 0x19 as f64], 0.6, &mut blend);
-    pass(r, [0x22 as f64, 0xd3 as f64, 0xee as f64], 1.0, &mut blend);
+    // The overlay's pen (pen.js, theme/tokens.js): Tiro's red #ff4a3d on a dark edge (--bg at 60%).
+    pass(r + 1.25 * r / PEN, [0.0, 0.0, 0.0], 0.6, &mut blend);
+    pass(r, [0xff as f64, 0x4a as f64, 0x3d as f64], 1.0, &mut blend);
 }
 
 /// Shrinks an RGBA picture to at most `max` px on its long side (an average of each block), never enlarging.
@@ -459,7 +459,7 @@ mod tests {
         let mut px = vec![255u8; w * h * 4];
         draw_strokes(&mut px, w, h, &[vec![(5.0, 10.0), (35.0, 10.0)]], 2.8);
         let at = |x: usize, y: usize| &px[(y * w + x) * 4..(y * w + x) * 4 + 3];
-        assert_eq!(at(20, 10), &[0x22, 0xd3, 0xee], "the pen's cyan on the line");
+        assert_eq!(at(20, 10), &[0xff, 0x4a, 0x3d], "the pen's red on the line");
         assert_eq!(at(20, 1), &[255, 255, 255], "untouched away from it");
         let (small, sw, sh) = downscale(&px, w, h, 10);
         assert_eq!((sw, sh, small.len()), (10, 5, 10 * 5 * 4));
