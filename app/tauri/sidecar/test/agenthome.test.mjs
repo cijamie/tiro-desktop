@@ -19,7 +19,7 @@ for (const [name, kind] of Object.entries(kinds)) assert.equal(fileKind(name), k
 assert.equal(fileKind('build', true), 'folder', 'a folder by its flag');
 assert.equal(KINDS.length, 13);
 // Each icon: a 12 x 12 grid of crisp cells in the theme's colours only (TiroDash's tokens), different from every other icon.
-const TEAL = new Set(['#0b0f19', '#273244', '#6b7280', '#22d3ee', '#e5e7eb']); // bg, line2, muted, acc, text
+const TEAL = new Set(['#000000', '#4a4a4a', '#969696', '#ffffff']); // bg, line2, muted, acc, text
 const seen = new Set();
 for (const k of KINDS) {
   const svg = icon(k);

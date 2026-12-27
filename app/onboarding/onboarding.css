@@ -140,10 +140,9 @@ h2 { margin: 0; font: 600 14px/1.35 var(--sans); color: var(--ink); }
 .row p { margin: 1px 0 0; font-size: 11px; line-height: 1.4; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status {
   display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-  font: 600 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+  font: 600 12px/1.2 var(--sans); color: var(--accent);
 }
-.waiting { font: 600 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-.waiting::before { content: "[ "; } .waiting::after { content: " ]"; }
+.waiting { font: 600 12px/1.2 var(--sans); color: var(--ink-2); white-space: nowrap; }
 .row .btn { padding: 7px 12px; white-space: nowrap; }
 .pair { display: inline-flex; gap: 6px; }
 /* Errors stay on one line like every other row, so a row never grows; the full text is in the tooltip. */
@@ -261,7 +260,7 @@ input:focus-visible { outline: none; }
 .kline + .kline { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .kline p { margin: 1px 0 0; font-size: 11px; line-height: 1.4; color: var(--ink-3); }
 .summon { display: flex; align-items: center; gap: 12px; }
-.summon.recording .caps { color: var(--accent); font: 600 11px/1.25 var(--mono); letter-spacing: .12em; text-transform: uppercase; animation: blink 1s steps(2) infinite; }
+.summon.recording .caps { color: var(--accent); font: 600 12px/1.25 var(--sans); animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0.35; } }
 
 /* Type to me: five pairs beside the label, so its keys are the small ones (as in the "Try it" line), set close. */
@@ -288,10 +287,10 @@ input:focus-visible { outline: none; }
 .mb-item.short { width: 10px; }
 .mb-me {
   display: grid; place-items: center; width: 26px; height: 22px;
-  color: var(--accent); background: rgba(34, 211, 238, .12); border-radius: 4px;
+  color: var(--accent); background: rgba(255, 255, 255, .12); border-radius: 4px;
   animation: ping 1.6s steps(2) infinite;
 }
-@keyframes ping { 50% { background: rgba(34, 211, 238, .3); } }
+@keyframes ping { 50% { background: rgba(255, 255, 255, .3); } }
 .mb-clock { font: 600 12px/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .mb-more { display: none; font: 700 12px/1 var(--mono); color: var(--ink-2); }
 /* Windows: the taskbar, with the tray's ^ overflow arrow before the icons. */
@@ -313,8 +312,7 @@ input:focus-visible { outline: none; }
 .recap dd { margin: 0; color: var(--ink-2); }
 
 /* ---------- get to know you ---------- */
-.count { margin: 0 0 8px; min-height: 14px; font: 600 11px/1.25 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
-.count:not(:empty)::before { content: "[ "; } .count:not(:empty)::after { content: " ]"; }
+.count { margin: 0 0 8px; min-height: 14px; font: 600 12px/1.25 var(--sans); color: var(--accent); white-space: nowrap; }
 #step-chat h1 { font-size: 22px; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .chat-lead { min-height: 1.55em; margin-bottom: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .chat-lead[hidden] { display: none; }
@@ -374,7 +372,7 @@ input:focus-visible { outline: none; }
 .pen-demo[hidden] { display: none; }
 .pen-demo svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .pen-demo .rim, .pen-demo .ink { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.pen-demo .rim { stroke: rgba(11, 15, 25, .6); stroke-width: 8.5; }
+.pen-demo .rim { stroke: rgba(0, 0, 0, .6); stroke-width: 8.5; }
 .pen-demo .ink { stroke: var(--accent); stroke-width: 5.5; }
 .pen-demo .stroke { opacity: 0.55; }
 .pen-demo .stroke.snapped { opacity: 1; }

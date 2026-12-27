@@ -12,9 +12,9 @@ const theme = createRequire(import.meta.url)(app('theme/tokens.js'));
 
 // TiroDash's tokens, as next.html has them.
 const DASH = {
-  bg: '#0b0f19', panel: '#111827', raise: '#0f1522', line: '#1f2937', line2: '#273244',
-  text: '#e5e7eb', muted: '#6b7280', dim: '#9ca3af',
-  acc: '#22d3ee', 'acc-ink': '#04131a', ok: '#34d399', warn: '#fbbf24', bad: '#f87171',
+  bg: '#000000', panel: '#101010', raise: '#161616', line: '#2a2a2a', line2: '#4a4a4a',
+  text: '#ffffff', muted: '#969696', dim: '#b4b4b4',
+  acc: '#ffffff', 'acc-ink': '#000000', new: '#ff4a3d', ok: '#34d399', warn: '#ffb84d', bad: '#ff6b5e',
 };
 const css = src('theme/tokens.css');
 for (const [name, hex] of Object.entries(DASH)) {
@@ -25,13 +25,13 @@ assert.match(css, /--r: 10px;/);
 assert.equal(theme.r, 10);
 assert.match(css, /--mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;/);
 assert.equal(theme.mono, 'ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace');
-assert.match(css, /:focus-visible \{ outline: 1px solid var\(--acc\)/, 'keyboard focus: a thin cyan ring');
+assert.match(css, /:focus-visible \{ outline: 1px solid var\(--acc\)/, 'keyboard focus: a thin white ring');
 
-// The figure's levels: the background up to the accent, cyan only.
+// The figure's levels: the background up to the accent, greys only.
 assert.equal(theme.sprite.length, 5);
 assert.deepEqual(theme.sprite[0], theme.rgb.bg);
 assert.deepEqual(theme.sprite[4], theme.rgb.acc);
-for (let i = 1; i < 5; i++) assert.ok(theme.sprite[i][2] > theme.sprite[i - 1][2], 'each level is brighter cyan than the last');
+for (let i = 1; i < 5; i++) assert.ok(theme.sprite[i][2] > theme.sprite[i - 1][2], 'each level is brighter than the last');
 
 // Every colour in a restyled page is a token, or a token at some opacity. (The cursor in the drawing demo is the
 // system arrow: white with a black edge.)
@@ -54,15 +54,20 @@ for (const page of PAGES) {
   }
 }
 
-// Labels: monospace caps in brackets that never wrap.
+// Labels: plain words in the text font that never wrap, no brackets.
 for (const [page, sel] of [['panel/panel.css', '.side-label'], ['panel/panel.css', '.sub'], ['onboarding/onboarding.css', '.waiting']]) {
   const text = src(page);
-  assert.ok(text.includes(`${sel}::before { content: "[ "; }`), `${page} ${sel} is in brackets`);
+  assert.ok(!text.includes('content: "[ "'), `${page}: no brackets`);
   const rule = text.match(new RegExp(`\\n${sel.replace('.', '\\.')} \\{[^}]*\\}`))?.[0] ?? '';
-  assert.match(rule, /var\(--mono\)/, `${sel} is monospace`);
-  assert.match(rule, /text-transform: uppercase/, `${sel} is in caps`);
+  assert.match(rule, /var\(--sans\)/, `${sel} is in the text font`);
   assert.match(rule, /white-space: nowrap/, `${sel} never wraps`);
 }
+// The fonts ship with the app (nothing is fetched), each with its licence.
+for (const f of ['bodoni.woff2', 'bodoni-italic.woff2', 'inter.woff2']) {
+  assert.ok(css.includes(`url("fonts/${f}")`), `tokens.css loads ${f}`);
+  assert.equal(readFileSync(app(`theme/fonts/${f}`)).subarray(0, 4).toString(), 'wOF2', `${f} is there`);
+}
+for (const f of ['OFL-bodoni.txt', 'OFL-inter.txt']) assert.ok(src(`theme/fonts/${f}`).includes('Open Font License'), f);
 
 // Pages load the tokens before their own styles and scripts.
 for (const page of ['onboarding/index.html', 'panel/index.html']) {
@@ -99,8 +104,9 @@ assert.ok(dhtml.includes('theme/tokens.css') && !/Martian|Doto|fonts\//.test(dht
 // The mic waveform is the phosphor green, in the bubble and in the setup guide.
 assert.match(src('overlay/agent.js'), /ctx\.fillStyle = G\.WAVE;/);
 assert.match(src('onboarding/onboarding.css'), /\.meter i \{ width: 3px; background: var\(--wave\); \}/);
-// The voice helper draws the pen into captures in the same cyan.
-assert.match(src('tauri/src-tauri/voice-win/src/ink.rs'), /pass\(r, \[0x22 as f64, 0xd3 as f64, 0xee as f64\]/);
+// The pen is red, on the screen and in the captures the voice helper draws it into.
+assert.match(src('overlay/pen.js'), /const ACC = window\.TiroTheme\.new,/);
+assert.match(src('tauri/src-tauri/voice-win/src/ink.rs'), /pass\(r, \[0xff as f64, 0x4a as f64, 0x3d as f64\]/);
 // The dashboard: the tokens first, and server text only ever as text (never innerHTML).
 {
   const html = src('dashboard/index.html'), js = src('dashboard/dashboard.js');

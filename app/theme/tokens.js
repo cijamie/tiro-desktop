@@ -2,19 +2,19 @@
 // scripts; sidecar/test/theme.test.mjs checks both files agree. Colours as hex, and as [r, g, b] in .rgb.
 (() => {
   const hex = {
-    bg: '#0b0f19', panel: '#111827', raise: '#0f1522', line: '#1f2937', line2: '#273244',
-    text: '#e5e7eb', muted: '#6b7280', dim: '#9ca3af',
-    acc: '#22d3ee', accInk: '#04131a', ok: '#34d399', warn: '#fbbf24', bad: '#f87171',
+    bg: '#000000', panel: '#101010', raise: '#161616', line: '#2a2a2a', line2: '#4a4a4a',
+    text: '#ffffff', muted: '#969696', dim: '#b4b4b4',
+    acc: '#ffffff', accInk: '#000000', new: '#ff4a3d', ok: '#34d399', warn: '#ffb84d', bad: '#ff6b5e',
   };
   const rgb = Object.fromEntries(Object.entries(hex).map(([k, h]) => [k, [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))]));
   const theme = {
     ...hex, rgb, wave: hex.ok, r: 10,
     mono: 'ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace',
-    sans: '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif',
+    sans: 'Inter, "Segoe UI", system-ui, sans-serif',
     rgba: (name, a) => `rgba(${rgb[name].join(',')},${a})`,
   };
   // The Tiro figure's five levels, dark to bright: the background, then the accent over it at 25%, 50% and 80% (what
-  // rgba(34, 211, 238, .5) looks like on --bg), then the accent itself. Cyan only: no white.
+  // rgba(255, 255, 255, .5) looks like on --bg), then the accent itself. Greys only.
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   theme.sprite = [rgb.bg, mix(rgb.bg, rgb.acc, 0.25), mix(rgb.bg, rgb.acc, 0.5), mix(rgb.bg, rgb.acc, 0.8), rgb.acc];
   if (typeof window !== 'undefined') window.TiroTheme = theme;

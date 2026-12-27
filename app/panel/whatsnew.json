@@ -2,6 +2,16 @@
   "updates": [
     {
       "version": null,
+      "date": "2026-12-27",
+      "items": [
+        { "kind": "new", "title": "A new look", "text": "Black and white with big numbers, the same as Tiro on your phone and the web." },
+        { "kind": "improved", "title": "One menu along the top", "text": "Today, Chat, Files, Tools, This PC and Settings. Every page is inside one of them." },
+        { "kind": "new", "title": "All your tools on one page", "text": "Photo Cull, Streak Lab, Forge, InstaTool and the rest, under Tools." },
+        { "kind": "improved", "title": "Red pen", "text": "The pen on your screen is red now, so it shows on any page." }
+      ]
+    },
+    {
+      "version": "0.2.41",
       "date": "2026-11-21",
       "items": [
         { "kind": "new", "title": "Photo Cull in TiroDash", "text": "Cull a shoot right in TiroDash (Tools). Ask Tiro to open a folder in it." },

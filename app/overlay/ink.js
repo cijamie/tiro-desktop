@@ -12,13 +12,13 @@
   // display face; the name stays so the drawings' code reads the same).
   const T = window.TiroTheme;
   const P = 4, MONO = T.mono, DOTO = T.sans;
-  const ACC = T.acc, HOT = T.text, MID = T.muted, DEEP = T.line2, EDGE = T.rgba('bg', 0.6);
+  const ACC = T.acc, MARK = T.new, HOT = T.text, MID = T.muted, DEEP = T.line2, EDGE = T.rgba('bg', 0.6);
   const GLASS = T.panel, TEXT = T.text, DIM = T.dim, INKDARK = T.accInk;
   // A drawing's tones, on the tokens: the accent, state colours, and the greys and text for the rest.
-  const TONES = { accent: ACC, teal: ACC, amber: T.warn, coral: T.bad, lilac: T.muted, sky: T.dim, lime: T.ok, red: T.bad, white: T.text };
+  const TONES = { accent: MARK, teal: MARK, amber: T.warn, coral: T.bad, lilac: T.muted, sky: T.dim, lime: T.ok, red: T.bad, white: T.text };
   // The five levels a 3D model is shaded in: the Tiro figure's cyan ramp.
   const LED = T.sprite.map((c) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''));
-  const tone = (t) => TONES[t] || ACC;
+  const tone = (t) => TONES[t] || MARK;
   const now = () => performance.now() / 1000;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -139,7 +139,7 @@
   // Something changed: draw for at least a little while (entrances, fades) and keep going while anything is live.
   function touch(sec = 0.7) { until = Math.max(until, now() + sec); if (!raf) raf = requestAnimationFrame(render); }
   function add(m) {
-    Object.assign(m, { p: m.p ?? 0, alpha: 1, dx: 0, dy: 0, born: now(), alive: true, z: m.z ?? 3, color: m.color ?? ACC });
+    Object.assign(m, { p: m.p ?? 0, alpha: 1, dx: 0, dy: 0, born: now(), alive: true, z: m.z ?? 3, color: m.color ?? MARK });
     marks.push(m); touch(); return m;
   }
   // A rect in a mark's own coordinates → on screen: moved by (dx, dy), and for a card zoomed by k from its top left
@@ -397,7 +397,7 @@
   const leaveAfter = async (m, ms) => { await sleep(ms); m.leave = now(); touch(0.5); };
 
   // ---------------------------------------------------------------- screen marks
-  const strokeMark = (part, pts, color = ACC, extra = {}) => add({ z: 3, part, screen: true, pts, color, ...extra, draw(b, l, t) { pen(b, l, this, this.pts, this.p, this.color, { w: this.w }); this.more?.(b, l, t); } });
+  const strokeMark = (part, pts, color = MARK, extra = {}) => add({ z: 3, part, screen: true, pts, color, ...extra, draw(b, l, t) { pen(b, l, this, this.pts, this.p, this.color, { w: this.w }); this.more?.(b, l, t); } });
   const drawStroke = (m, dur) => trace(m.pts, dur ?? penDur(m.pts), (e) => (m.p = e));
   const rectOf = (m) => locRect(m.at?.rect);
   const pathPts = (m) => (m.points?.length >= 2 ? m.points.map(([x, y]) => loc(x, y)) : (() => { const [x, y, w, h] = rectOf(m); return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; })());
@@ -778,7 +778,7 @@
         const ry = y + CH / 2, grow = clamp(age / 0.5, 0, 1);
         // the topic
         const rpath = steppedPath(x + RX, ry - rootH / 2, RW, rootH, P);
-        b.fillStyle = rgba(ACC, 0.08); b.fill(rpath); b.strokeStyle = this.hoverId === 'root' ? HOT : ACC; b.lineWidth = 2; b.stroke(rpath);
+        b.fillStyle = rgba(MARK, 0.08); b.fill(rpath); b.strokeStyle = this.hoverId === 'root' ? HOT : MARK; b.lineWidth = 2; b.stroke(rpath);
         rootRows.forEach((r, k2) => typed(b, r, x + RX + RW / 2, ry - rootH / 2 + 22 + k2 * 20, ROOTF, TEXT, age / 0.4, { anchor: 'middle' }));
         hits.push({ rect: [x + RX, ry - rootH / 2, RW, rootH], kind: 'pick', id: 'root' });
         B.forEach((q, i) => {

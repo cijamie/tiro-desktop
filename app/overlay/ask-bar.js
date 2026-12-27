@@ -37,7 +37,7 @@
    outline is the ring forced-colours modes draw instead. */
 .ab-in .ab-text:focus-visible { outline: 2px solid transparent; outline-offset: 0; }
 .ab-in .ab-text::placeholder { color: var(--ink-3); opacity: 1; }
-.ab-in .ab-text::selection { background: rgba(34, 211, 238, .3); color: var(--text); }
+.ab-in .ab-text::selection { background: rgba(255, 255, 255, .3); color: var(--text); }
 /* Waiting with something typed while you're in another app. */
 .ab.away { background: var(--line-hi); color: var(--text); }
 .ab.away .ab-in .ab-text { color: var(--ink-2); }
